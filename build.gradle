@@ -54,6 +54,8 @@ def includeDesktopSupport = false
 // Also defines JUnit 5.
 dependencies {
     annotationProcessor wpi.java.deps.wpilibAnnotations()
+    def advantageKit = new groovy.json.JsonSlurper().parse(file('vendordeps/AdvantageKit.json'))
+    annotationProcessor "org.littletonrobotics.akit:akit-autolog:${advantageKit.version}"
     implementation wpi.java.deps.wpilib()
     implementation wpi.java.vendor.java()
 
