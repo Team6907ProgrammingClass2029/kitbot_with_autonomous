@@ -1,4 +1,4 @@
-package frc.robot.subsystems;
+package frc.robot.subsystems.drive;
 
 import java.util.function.DoubleSupplier;
 
@@ -30,15 +30,15 @@ public class DriveSubsystem extends SubsystemBase {
 
   public Command turnOpenLoop(double rotation, double seconds) {
     return runEnd(
-            () -> arcadeDrive(0.0, rotation),
-            this::stop)
+        () -> arcadeDrive(0.0, rotation),
+        this::stop)
         .withTimeout(seconds);
   }
 
   public Command driveForwardOpenLoop(double speed, double seconds) {
     return runEnd(
-            () -> arcadeDrive(speed, 0.0),
-            this::stop)
+        () -> arcadeDrive(speed, 0.0),
+        this::stop)
         .withTimeout(seconds);
   }
 
