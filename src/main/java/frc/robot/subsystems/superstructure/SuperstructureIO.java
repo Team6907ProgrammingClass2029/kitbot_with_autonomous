@@ -5,13 +5,13 @@ import org.littletonrobotics.junction.AutoLog;
 public interface SuperstructureIO {
     @AutoLog
     public static class SuperstructureIOInputs {
-        public double feederPositionRad = 0.0;
-        public double feederVelocityRadPerSec = 0.0;
+        public double feederPositionRot = 0.0;
+        public double feederVelocityRotPerSec = 0.0;
         public double feederAppliedVolts = 0.0;
         public double feederCurrentAmps = 0.0;
 
-        public double intakeLauncherPositionRad = 0.0;
-        public double intakeLauncherVelocityRadPerSec = 0.0;
+        public double intakeLauncherPositionRot = 0.0;
+        public double intakeLauncherVelocityRotPerSec = 0.0;
         public double intakeLauncherAppliedVolts = 0.0;
         public double intakeLauncherCurrentAmps = 0.0;
     }
@@ -28,12 +28,12 @@ public interface SuperstructureIO {
     public default void setIntakeLauncherVoltage(double volts) {
     }
 
-    /** Run the feeder at the specified angular velocity (rad/s). */
-    public default void setFeederVelocity(double velocityRadPerSec) {
+    /** Run the feeder at the specified angular velocity (rot/s). */
+    public default void setFeederVelocity(double velocityRotPerSec) {
     }
 
-    /** Run the intake and launcher at the specified angular velocity (rad/s). */
-    public default void setIntakeLauncherVelocity(double velocityRadPerSec) {
+    /** Run the intake and launcher at the specified angular velocity (rot/s). */
+    public default void setIntakeLauncherVelocity(double velocityRotPerSec) {
     }
 
     /** Configure the feeder Slot 0 PID/FF gains. */

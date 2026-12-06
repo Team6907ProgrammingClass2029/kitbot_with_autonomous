@@ -11,17 +11,17 @@ public class SuperstructureConstants {
     public static final double intakeLauncherMotorReduction = 1.0;
     public static final int intakeLauncherCurrentLimit = 60;
 
-    // Velocity setpoints (rad/s)
-    public static final LoggedTunableNumber intakingFeederVelocityRadPerSec =
-            new LoggedTunableNumber("Superstructure/IntakingFeederVelocityRadPerSec", 0.0); // TODO: Tune
-    public static final LoggedTunableNumber intakingIntakeVelocityRadPerSec =
-            new LoggedTunableNumber("Superstructure/IntakingIntakeVelocityRadPerSec", 0.0); // TODO: Tune
-    public static final LoggedTunableNumber launchingFeederVelocityRadPerSec =
-            new LoggedTunableNumber("Superstructure/LaunchingFeederVelocityRadPerSec", 0.0); // TODO: Tune
-    public static final LoggedTunableNumber launchingLauncherVelocityRadPerSec =
-            new LoggedTunableNumber("Superstructure/LaunchingLauncherVelocityRadPerSec", 0.0); // TODO: Tune
-    public static final LoggedTunableNumber spinUpFeederVelocityRadPerSec =
-            new LoggedTunableNumber("Superstructure/SpinUpFeederVelocityRadPerSec", 0.0); // TODO: Tune
+    // Velocity setpoints (mechanism rot/s)
+    public static final LoggedTunableNumber intakingFeederVelocityRotPerSec =
+            new LoggedTunableNumber("Superstructure/IntakingFeederVelocityRotPerSec", 0.0); // TODO: Tune
+    public static final LoggedTunableNumber intakingIntakeVelocityRotPerSec =
+            new LoggedTunableNumber("Superstructure/IntakingIntakeVelocityRotPerSec", 0.0); // TODO: Tune
+    public static final LoggedTunableNumber launchingFeederVelocityRotPerSec =
+            new LoggedTunableNumber("Superstructure/LaunchingFeederVelocityRotPerSec", 0.0); // TODO: Tune
+    public static final LoggedTunableNumber launchingLauncherVelocityRotPerSec =
+            new LoggedTunableNumber("Superstructure/LaunchingLauncherVelocityRotPerSec", 0.0); // TODO: Tune
+    public static final LoggedTunableNumber spinUpFeederVelocityRotPerSec =
+            new LoggedTunableNumber("Superstructure/SpinUpFeederVelocityRotPerSec", 0.0); // TODO: Tune
     public static final LoggedTunableNumber spinUpSeconds =
             new LoggedTunableNumber("Superstructure/SpinUpSeconds", 0.0); // TODO: Tune
 

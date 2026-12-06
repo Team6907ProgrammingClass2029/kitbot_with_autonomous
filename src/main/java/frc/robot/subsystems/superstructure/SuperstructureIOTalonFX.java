@@ -13,7 +13,6 @@ import com.ctre.phoenix6.hardware.ParentDevice;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
-import edu.wpi.first.math.util.Units;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
@@ -97,13 +96,12 @@ public class SuperstructureIOTalonFX implements SuperstructureIO {
                 intakeLauncherAppliedVolts,
                 intakeLauncherCurrentAmps);
 
-        inputs.feederPositionRad = Units.rotationsToRadians(feederPositionRot.getValueAsDouble());
-        inputs.feederVelocityRadPerSec = Units.rotationsToRadians(feederVelocityRotPerSec.getValueAsDouble());
+        inputs.feederPositionRot = feederPositionRot.getValueAsDouble();
+        inputs.feederVelocityRotPerSec = feederVelocityRotPerSec.getValueAsDouble();
         inputs.feederAppliedVolts = feederAppliedVolts.getValueAsDouble();
         inputs.feederCurrentAmps = feederCurrentAmps.getValueAsDouble();
-        inputs.intakeLauncherPositionRad = Units.rotationsToRadians(intakeLauncherPositionRot.getValueAsDouble());
-        inputs.intakeLauncherVelocityRadPerSec = Units
-                .rotationsToRadians(intakeLauncherVelocityRotPerSec.getValueAsDouble());
+        inputs.intakeLauncherPositionRot = intakeLauncherPositionRot.getValueAsDouble();
+        inputs.intakeLauncherVelocityRotPerSec = intakeLauncherVelocityRotPerSec.getValueAsDouble();
         inputs.intakeLauncherAppliedVolts = intakeLauncherAppliedVolts.getValueAsDouble();
         inputs.intakeLauncherCurrentAmps = intakeLauncherCurrentAmps.getValueAsDouble();
     }
@@ -119,14 +117,14 @@ public class SuperstructureIOTalonFX implements SuperstructureIO {
     }
 
     @Override
-    public void setFeederVelocity(double velocityRadPerSec) {
-        feeder.setControl(feederVelocityRequest.withVelocity(Units.radiansToRotations(velocityRadPerSec)));
+    public void setFeederVelocity(double velocityRotPerSec) {
+        feeder.setControl(feederVelocityRequest.withVelocity(velocityRotPerSec));
     }
 
     @Override
-    public void setIntakeLauncherVelocity(double velocityRadPerSec) {
+    public void setIntakeLauncherVelocity(double velocityRotPerSec) {
         intakeLauncher.setControl(
-                intakeLauncherVelocityRequest.withVelocity(Units.radiansToRotations(velocityRadPerSec)));
+                intakeLauncherVelocityRequest.withVelocity(velocityRotPerSec));
     }
 
     @Override
