@@ -150,4 +150,10 @@ public class SuperstructureIOTalonFX implements SuperstructureIO {
         slot0.kD = kD;
         return slot0;
     }
+
+    @Override 
+    public void stop() {
+        feeder.setNeutralMode(NeutralModeValue.Coast);
+        intakeLauncher.setNeutralMode(NeutralModeValue.Coast);
+    }
 }

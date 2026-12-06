@@ -48,7 +48,5 @@ public interface SuperstructureIO {
 
     /** Stop both feeder and intake/launcher motors. */
     public default void stop() {
-        setFeederVoltage(0.0);
-        setIntakeLauncherVoltage(0.0);
     }
 }

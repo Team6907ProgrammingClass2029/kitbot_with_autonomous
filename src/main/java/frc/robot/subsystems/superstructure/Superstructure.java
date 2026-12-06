@@ -63,11 +63,7 @@ public class Superstructure extends SubsystemBase {
   }
 
   private void setFeederVelocityOrStop(double velocityRadPerSec) {
-    if (velocityRadPerSec == 0.0) {
-      io.setFeederVoltage(0.0);
-    } else {
       io.setFeederVelocity(velocityRadPerSec);
-    }
   }
 
   /** Set the rollers to the velocity setpoints for intaking. */

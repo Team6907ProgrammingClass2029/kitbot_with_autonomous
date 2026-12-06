@@ -22,7 +22,7 @@ import frc.robot.subsystems.superstructure.SuperstructureIOTalonFX;
  */
 public class RobotContainer {
   // Subsystems
-  private final DriveSubsystem drive = new DriveSubsystem(new DriveIOReal());
+  private final DriveSubsystem drive;
   private final Superstructure superstructure;
 
   // Controller
@@ -36,6 +36,7 @@ public class RobotContainer {
     // Initialize the superstructure subsystem based on the real hardware or
     // simulation
     superstructure = new Superstructure(new SuperstructureIOTalonFX());
+    drive = new DriveSubsystem(new DriveIOReal());
 
     // Configure the button bindings
     configureButtonBindings();
