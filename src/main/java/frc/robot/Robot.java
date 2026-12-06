@@ -55,6 +55,10 @@ public class Robot extends LoggedRobot {
    */
   @Override
   public void autonomousInit() {
+    autonomousCommand = robotContainer.getAutonomousCommand();
+    if (autonomousCommand != null) {
+      CommandScheduler.getInstance().schedule(autonomousCommand);
+    }
   }
 
   /** This function is called periodically during autonomous. */
