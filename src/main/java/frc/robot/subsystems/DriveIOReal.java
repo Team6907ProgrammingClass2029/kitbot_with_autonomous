@@ -1,7 +1,5 @@
 package frc.robot.subsystems;
 
-import com.ctre.phoenix.motorcontrol.ControlMode;
-
 import com.ctre.phoenix.motorcontrol.NeutralMode;
 import com.ctre.phoenix.motorcontrol.can.WPI_TalonSRX;
 import com.ctre.phoenix.motorcontrol.can.WPI_VictorSPX;
@@ -9,15 +7,10 @@ import edu.wpi.first.wpilibj.drive.DifferentialDrive;
 
 public class DriveIOReal implements DriveIO {
 
-  private static final int kLeftMasterCanId = 1;
-  private static final int kRightMasterCanId = 3;
-  private static final int kLeftFollowerCanId = 2;
-  private static final int kRightFollowerCanId = 4; //TODO
-
-  private final WPI_TalonSRX m_leftMaster = new WPI_TalonSRX(kLeftMasterCanId);
-  private final WPI_TalonSRX m_rightMaster = new WPI_TalonSRX(kRightMasterCanId);
-  private final WPI_VictorSPX m_leftFollower = new WPI_VictorSPX(kLeftFollowerCanId);
-  private final WPI_VictorSPX m_rightFollower = new WPI_VictorSPX(kRightFollowerCanId);
+  private final WPI_TalonSRX m_leftMaster = new WPI_TalonSRX(DriveConstants.kLeftMasterCanId);
+  private final WPI_TalonSRX m_rightMaster = new WPI_TalonSRX(DriveConstants.kRightMasterCanId);
+  private final WPI_VictorSPX m_leftFollower = new WPI_VictorSPX(DriveConstants.kLeftFollowerCanId);
+  private final WPI_VictorSPX m_rightFollower = new WPI_VictorSPX(DriveConstants.kRightFollowerCanId);
 
   private final DifferentialDrive m_drive = new DifferentialDrive(m_leftMaster, m_rightMaster);
 
