@@ -164,18 +164,19 @@ public class Superstructure extends SubsystemBase {
   }
 
   public Command setFeederVelocityLow() {
-    return Commands.run(() -> io.setFeederVelocity(8), this);
+    return Commands.runEnd(() -> io.setFeederVelocity(2), 
+    () -> io.stop() ,this);
   }
 
   public Command setFeederVelocityHigh() {
-    return Commands.run(() -> io.setFeederVelocity(50), this);
+    return Commands.runEnd(() -> io.setFeederVelocity(25), io::stop,this);
   }
 
   public Command setIntakeLauncherVelocityLow() {
-    return Commands.run(() -> io.setIntakeLauncherVelocity(8), this);
+    return Commands.runEnd(() -> io.setIntakeLauncherVelocity(2),io::stop,this);
   }
 
   public Command setIntakeLauncherVelocityHigh() {
-    return Commands.run(() -> io.setIntakeLauncherVelocity(50), this);
+    return Commands.runEnd(() -> io.setIntakeLauncherVelocity(25),io::stop, this);
   }
 }
