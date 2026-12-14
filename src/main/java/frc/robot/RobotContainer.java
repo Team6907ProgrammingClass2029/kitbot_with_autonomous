@@ -85,6 +85,12 @@ public class RobotContainer {
     controller.leftBumper().whileTrue(superstructure.intake());
     controller.rightBumper().whileTrue(superstructure.launch());
     controller.a().whileTrue(superstructure.eject());
+
+    // tuning
+    controller.x().whileTrue(superstructure.setFeederVelocityLow());
+    controller.y().whileTrue(superstructure.setFeederVelocityHigh());
+    controller.b().whileTrue(superstructure.setIntakeLauncherVelocityLow());
+    controller.povDown().whileTrue(superstructure.setIntakeLauncherVelocityHigh());
   }
 
   public Command getAutonomousCommand() {

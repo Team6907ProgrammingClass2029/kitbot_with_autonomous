@@ -7,6 +7,8 @@ import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.controls.CoastOut;
+import com.ctre.phoenix6.controls.VelocityTorqueCurrentFOC;
 import com.ctre.phoenix6.controls.VelocityVoltage;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.ParentDevice;
@@ -40,6 +42,7 @@ public class SuperstructureIOTalonFX implements SuperstructureIO {
     private final VoltageOut intakeLauncherVoltageRequest = new VoltageOut(0.0);
     private final VelocityVoltage feederVelocityRequest = new VelocityVoltage(0.0);
     private final VelocityVoltage intakeLauncherVelocityRequest = new VelocityVoltage(0.0);
+    private final CoastOut coastRequest = new CoastOut();
 
     public SuperstructureIOTalonFX() {
         var feederConfig = new TalonFXConfiguration();
@@ -149,9 +152,9 @@ public class SuperstructureIOTalonFX implements SuperstructureIO {
         return slot0;
     }
 
-    @Override 
+    @Override
     public void stop() {
-        feeder.setNeutralMode(NeutralModeValue.Coast);
-        intakeLauncher.setNeutralMode(NeutralModeValue.Coast);
+        feeder.setControl(coastRequest);
+        intakeLauncher.setControl(coastRequest);
     }
 }

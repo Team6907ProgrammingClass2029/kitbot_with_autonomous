@@ -41,28 +41,24 @@ public class Superstructure extends SubsystemBase {
   public Superstructure(SuperstructureIO io) {
     this.io = io;
 
-    feederSysId =
-        new SysIdRoutine(
-            new SysIdRoutine.Config(
-                Volts.of(0.5).per(Second),
-                Volts.of(3),
-                null,
-                (state) ->
-                    Logger.recordOutput("Superstructure/Feeder/SysIdState", state.toString())),
-            new SysIdRoutine.Mechanism(
-                (voltage) -> io.setFeederVoltage(voltage.in(Volts)), null, this));
+    feederSysId = new SysIdRoutine(
+        new SysIdRoutine.Config(
+            Volts.of(0.5).per(Second),
+            Volts.of(3),
+            null,
+            (state) -> Logger.recordOutput("Superstructure/Feeder/SysIdState", state.toString())),
+        new SysIdRoutine.Mechanism(
+            (voltage) -> io.setFeederVoltage(voltage.in(Volts)), null, this));
 
-    intakeLauncherSysId =
-        new SysIdRoutine(
-            new SysIdRoutine.Config(
-                Volts.of(0.5).per(Second),
-                Volts.of(3),
-                null,
-                (state) ->
-                    Logger.recordOutput(
-                        "Superstructure/IntakeLauncher/SysIdState", state.toString())),
-            new SysIdRoutine.Mechanism(
-                (voltage) -> io.setIntakeLauncherVoltage(voltage.in(Volts)), null, this));
+    intakeLauncherSysId = new SysIdRoutine(
+        new SysIdRoutine.Config(
+            Volts.of(0.5).per(Second),
+            Volts.of(3),
+            null,
+            (state) -> Logger.recordOutput(
+                "Superstructure/IntakeLauncher/SysIdState", state.toString())),
+        new SysIdRoutine.Mechanism(
+            (voltage) -> io.setIntakeLauncherVoltage(voltage.in(Volts)), null, this));
   }
 
   @Override
@@ -81,9 +77,8 @@ public class Superstructure extends SubsystemBase {
         feederKd);
     LoggedTunableNumber.ifChanged(
         hashCode(),
-        values ->
-            io.setIntakeLauncherPID(
-                values[0], values[1], values[2], values[3], values[4], values[5]),
+        values -> io.setIntakeLauncherPID(
+            values[0], values[1], values[2], values[3], values[4], values[5]),
         intakeLauncherKs,
         intakeLauncherKv,
         intakeLauncherKa,
@@ -93,7 +88,7 @@ public class Superstructure extends SubsystemBase {
   }
 
   private void setFeederVelocityOrStop(double velocityRotPerSec) {
-      io.setFeederVelocity(velocityRotPerSec);
+    io.setFeederVelocity(velocityRotPerSec);
   }
 
   /** Set the rollers to the velocity setpoints for intaking. */
@@ -106,7 +101,9 @@ public class Superstructure extends SubsystemBase {
         io::stop);
   }
 
-  /** Set the rollers to the velocity setpoints for ejecting fuel out the intake. */
+  /**
+   * Set the rollers to the velocity setpoints for ejecting fuel out the intake.
+   */
   public Command eject() {
     return runEnd(
         () -> {
@@ -117,22 +114,23 @@ public class Superstructure extends SubsystemBase {
   }
 
   /**
-   * Set the rollers to the velocity setpoints for launching. Spins up before feeding fuel.
+   * Set the rollers to the velocity setpoints for launching. Spins up before
+   * feeding fuel.
    */
   public Command launch() {
     return Commands.sequence(
-            runOnce(spinUpTimer::restart),
-            run(
-                    () -> {
-                      setFeederVelocityOrStop(spinUpFeederVelocityRotPerSec.get());
-                      io.setIntakeLauncherVelocity(launchingLauncherVelocityRotPerSec.get());
-                    })
-                .until(() -> spinUpTimer.hasElapsed(spinUpSeconds.get())),
-            run(
-                () -> {
-                  io.setFeederVelocity(launchingFeederVelocityRotPerSec.get());
-                  io.setIntakeLauncherVelocity(launchingLauncherVelocityRotPerSec.get());
-                }))
+        runOnce(spinUpTimer::restart),
+        run(
+            () -> {
+              setFeederVelocityOrStop(spinUpFeederVelocityRotPerSec.get());
+              io.setIntakeLauncherVelocity(launchingLauncherVelocityRotPerSec.get());
+            })
+            .until(() -> spinUpTimer.hasElapsed(spinUpSeconds.get())),
+        run(
+            () -> {
+              io.setFeederVelocity(launchingFeederVelocityRotPerSec.get());
+              io.setIntakeLauncherVelocity(launchingLauncherVelocityRotPerSec.get());
+            }))
         .finallyDo(io::stop);
   }
 
@@ -163,5 +161,21 @@ public class Superstructure extends SubsystemBase {
         .dynamic(direction)
         .beforeStarting(() -> io.setFeederVoltage(0.0))
         .andThen(() -> io.setIntakeLauncherVoltage(0.0));
+  }
+
+  public Command setFeederVelocityLow() {
+    return Commands.run(() -> io.setFeederVelocity(8), this);
+  }
+
+  public Command setFeederVelocityHigh() {
+    return Commands.run(() -> io.setFeederVelocity(50), this);
+  }
+
+  public Command setIntakeLauncherVelocityLow() {
+    return Commands.run(() -> io.setIntakeLauncherVelocity(8), this);
+  }
+
+  public Command setIntakeLauncherVelocityHigh() {
+    return Commands.run(() -> io.setIntakeLauncherVelocity(50), this);
   }
 }
