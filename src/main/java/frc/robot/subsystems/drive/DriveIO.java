@@ -12,6 +12,10 @@ public interface DriveIO {
   default void arcadeDrive(double forward, double rotation) {
   }
 
+  default void arcadeDrive(double forward, double rotation, boolean squareInputs) {
+    arcadeDrive(forward, rotation);
+  }
+
   default void stop() {
   }
 }

@@ -8,4 +8,25 @@ public final class DriveConstants {
   public static final int kLeftFollowerCanId = 2;
   public static final int kRightMasterCanId = 3;
   public static final int kRightFollowerCanId = 4; // TODO
+
+  // Shoot jitter master switch: directly modify this boolean to enable or disable shoot jitter
+  public static boolean kShootJitterEnabled = true;
+
+  // Shoot jitter default parameters for DifferentialDrive (modeled after c2026_tectonic_teal withShake)
+  // Interval in seconds between generating a new random jitter target (c2026_tectonic_teal uses 1.0 s)
+  public static final double kShootJitterIntervalSeconds = 1.0;
+  // Random turning target range in degrees: [-range, +range] (0 disables turn jitter)
+  public static final double kShootJitterTurnRangeDeg = 10.0;
+  // Random forward/backward target distance in meters: [-distance, +distance] (0 disables linear jitter)
+  public static final double kShootJitterForwardDistanceMeters = 0.15;
+  // Linear acceleration limit for forward/backward jitter in m/s^2
+  public static final double kShootJitterLinearAccelerationMps2 = 5.0;
+  // Angular acceleration limit for turning jitter in deg/s^2
+  public static final double kShootJitterAngularAccelerationDegPerSec2 = 360.0;
+
+  // Motion profile velocity limits & open-loop chassis speed scaling
+  public static final double kShootJitterMaxLinearSpeedMps = 3.0;
+  public static final double kShootJitterMaxAngularSpeedDegPerSec = 180.0;
+  public static final double kMaxLinearSpeedMetersPerSec = 3.5;
+  public static final double kMaxAngularSpeedDegPerSec = 240.0;
 }

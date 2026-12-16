@@ -7,8 +7,10 @@ import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.Constants.OperatorConstants;
 import frc.robot.commands.Autos;
+import frc.robot.commands.DriveCommands;
 import frc.robot.subsystems.drive.DriveSubsystem;
 import frc.robot.subsystems.drive.DriveIOReal;
+import frc.robot.subsystems.drive.DriveTuning;
 import frc.robot.subsystems.superstructure.Superstructure;
 import frc.robot.subsystems.superstructure.SuperstructureIOTalonFX;
 import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
@@ -84,6 +86,10 @@ public class RobotContainer {
     // Control bindings for superstructure
     controller.leftBumper().whileTrue(superstructure.intake());
     controller.rightBumper().whileTrue(superstructure.launch());
+    controller
+        .rightBumper()
+        .and(DriveTuning::isShootJitterEnabled)
+        .whileTrue(DriveCommands.shootJitter(drive));
     controller.a().whileTrue(superstructure.eject());
 
     // tuning

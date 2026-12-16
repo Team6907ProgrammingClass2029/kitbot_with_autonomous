@@ -18,6 +18,10 @@ public class DriveSubsystem extends SubsystemBase {
     m_io.arcadeDrive(forward, rotation);
   }
 
+  public void arcadeDrive(double forward, double rotation, boolean squareInputs) {
+    m_io.arcadeDrive(forward, rotation, squareInputs);
+  }
+
   public void stop() {
     m_io.stop();
   }

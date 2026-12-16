@@ -28,4 +28,12 @@ public class DriveCommands {
                 drive::stop,
                 drive);
     }
+
+    /**
+     * DifferentialDrive shoot jitter command that oscillates forward/backward and/or turns within
+     * the ranges and acceleration limits configured in {@link frc.robot.subsystems.drive.DriveTuning}.
+     */
+    public static Command shootJitter(DriveSubsystem drive) {
+        return new ShootJitterCommand(drive);
+    }
 }

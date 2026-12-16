@@ -37,6 +37,11 @@ public class DriveIOReal implements DriveIO {
   }
 
   @Override
+  public void arcadeDrive(double forward, double rotation, boolean squareInputs) {
+    m_drive.arcadeDrive(forward, rotation, squareInputs);
+  }
+
+  @Override
   public void stop() {
     m_drive.arcadeDrive(0, 0);
   }
