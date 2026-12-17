@@ -34,6 +34,8 @@ public class Superstructure extends SubsystemBase {
   private final SuperstructureIO io;
   private final SuperstructureIOInputsAutoLogged inputs = new SuperstructureIOInputsAutoLogged();
   private final Timer spinUpTimer = new Timer();
+  private double feederVelocitySetpointRotPerSec = 0.0;
+  private double intakeLauncherVelocitySetpointRotPerSec = 0.0;
 
   private final SysIdRoutine feederSysId;
   private final SysIdRoutine intakeLauncherSysId;
@@ -48,7 +50,7 @@ public class Superstructure extends SubsystemBase {
             null,
             (state) -> Logger.recordOutput("Superstructure/Feeder/SysIdState", state.toString())),
         new SysIdRoutine.Mechanism(
-            (voltage) -> io.setFeederVoltage(voltage.in(Volts)), null, this));
+            (voltage) -> setFeederVoltage(voltage.in(Volts)), null, this));
 
     intakeLauncherSysId = new SysIdRoutine(
         new SysIdRoutine.Config(
@@ -58,13 +60,14 @@ public class Superstructure extends SubsystemBase {
             (state) -> Logger.recordOutput(
                 "Superstructure/IntakeLauncher/SysIdState", state.toString())),
         new SysIdRoutine.Mechanism(
-            (voltage) -> io.setIntakeLauncherVoltage(voltage.in(Volts)), null, this));
+            (voltage) -> setIntakeLauncherVoltage(voltage.in(Volts)), null, this));
   }
 
   @Override
   public void periodic() {
     io.updateInputs(inputs);
     Logger.processInputs("Superstructure", inputs);
+    logVelocitySetpoints();
 
     LoggedTunableNumber.ifChanged(
         hashCode(),
@@ -87,18 +90,53 @@ public class Superstructure extends SubsystemBase {
         intakeLauncherKd);
   }
 
-  private void setFeederVelocityOrStop(double velocityRotPerSec) {
+  private void setFeederVelocity(double velocityRotPerSec) {
+    feederVelocitySetpointRotPerSec = velocityRotPerSec;
+    logVelocitySetpoints();
     io.setFeederVelocity(velocityRotPerSec);
+  }
+
+  private void setIntakeLauncherVelocity(double velocityRotPerSec) {
+    intakeLauncherVelocitySetpointRotPerSec = velocityRotPerSec;
+    logVelocitySetpoints();
+    io.setIntakeLauncherVelocity(velocityRotPerSec);
+  }
+
+  private void setFeederVoltage(double volts) {
+    feederVelocitySetpointRotPerSec = 0.0;
+    logVelocitySetpoints();
+    io.setFeederVoltage(volts);
+  }
+
+  private void setIntakeLauncherVoltage(double volts) {
+    intakeLauncherVelocitySetpointRotPerSec = 0.0;
+    logVelocitySetpoints();
+    io.setIntakeLauncherVoltage(volts);
+  }
+
+  private void stopAll() {
+    feederVelocitySetpointRotPerSec = 0.0;
+    intakeLauncherVelocitySetpointRotPerSec = 0.0;
+    logVelocitySetpoints();
+    io.stop();
+  }
+
+  private void logVelocitySetpoints() {
+    Logger.recordOutput(
+        "Superstructure/FeederVelocitySetpointRotPerSec", feederVelocitySetpointRotPerSec);
+    Logger.recordOutput(
+        "Superstructure/IntakeLauncherVelocitySetpointRotPerSec",
+        intakeLauncherVelocitySetpointRotPerSec);
   }
 
   /** Set the rollers to the velocity setpoints for intaking. */
   public Command intake() {
     return runEnd(
         () -> {
-          io.setFeederVelocity(intakingFeederVelocityRotPerSec.get());
-          io.setIntakeLauncherVelocity(intakingIntakeVelocityRotPerSec.get());
+          setFeederVelocity(intakingFeederVelocityRotPerSec.get());
+          setIntakeLauncherVelocity(intakingIntakeVelocityRotPerSec.get());
         },
-        io::stop);
+        this::stopAll);
   }
 
   /**
@@ -107,10 +145,10 @@ public class Superstructure extends SubsystemBase {
   public Command eject() {
     return runEnd(
         () -> {
-          io.setFeederVelocity(-intakingFeederVelocityRotPerSec.get());
-          io.setIntakeLauncherVelocity(-intakingIntakeVelocityRotPerSec.get());
+          setFeederVelocity(-intakingFeederVelocityRotPerSec.get());
+          setIntakeLauncherVelocity(-intakingIntakeVelocityRotPerSec.get());
         },
-        io::stop);
+        this::stopAll);
   }
 
   /**
@@ -122,61 +160,60 @@ public class Superstructure extends SubsystemBase {
         runOnce(spinUpTimer::restart),
         run(
             () -> {
-              setFeederVelocityOrStop(spinUpFeederVelocityRotPerSec.get());
-              io.setIntakeLauncherVelocity(launchingLauncherVelocityRotPerSec.get());
+              setFeederVelocity(spinUpFeederVelocityRotPerSec.get());
+              setIntakeLauncherVelocity(launchingLauncherVelocityRotPerSec.get());
             })
             .until(() -> spinUpTimer.hasElapsed(spinUpSeconds.get())),
         run(
             () -> {
-              io.setFeederVelocity(launchingFeederVelocityRotPerSec.get());
-              io.setIntakeLauncherVelocity(launchingLauncherVelocityRotPerSec.get());
+              setFeederVelocity(launchingFeederVelocityRotPerSec.get());
+              setIntakeLauncherVelocity(launchingLauncherVelocityRotPerSec.get());
             }))
-        .finallyDo(io::stop);
+        .finallyDo(this::stopAll);
   }
 
   // SysId
   public Command sysIdFeederQuasistatic(SysIdRoutine.Direction direction) {
     return feederSysId
         .quasistatic(direction)
-        .beforeStarting(() -> io.setIntakeLauncherVoltage(0.0))
-        .andThen(() -> io.setFeederVoltage(0.0));
+        .beforeStarting(() -> setIntakeLauncherVoltage(0.0))
+        .andThen(() -> setFeederVoltage(0.0));
   }
 
   public Command sysIdFeederDynamic(SysIdRoutine.Direction direction) {
     return feederSysId
         .dynamic(direction)
-        .beforeStarting(() -> io.setIntakeLauncherVoltage(0.0))
-        .andThen(() -> io.setFeederVoltage(0.0));
+        .beforeStarting(() -> setIntakeLauncherVoltage(0.0))
+        .andThen(() -> setFeederVoltage(0.0));
   }
 
   public Command sysIdIntakeLauncherQuasistatic(SysIdRoutine.Direction direction) {
     return intakeLauncherSysId
         .quasistatic(direction)
-        .beforeStarting(() -> io.setFeederVoltage(0.0))
-        .andThen(() -> io.setIntakeLauncherVoltage(0.0));
+        .beforeStarting(() -> setFeederVoltage(0.0))
+        .andThen(() -> setIntakeLauncherVoltage(0.0));
   }
 
   public Command sysIdIntakeLauncherDynamic(SysIdRoutine.Direction direction) {
     return intakeLauncherSysId
         .dynamic(direction)
-        .beforeStarting(() -> io.setFeederVoltage(0.0))
-        .andThen(() -> io.setIntakeLauncherVoltage(0.0));
+        .beforeStarting(() -> setFeederVoltage(0.0))
+        .andThen(() -> setIntakeLauncherVoltage(0.0));
   }
 
   public Command setFeederVelocityLow() {
-    return Commands.runEnd(() -> io.setFeederVelocity(2), 
-    () -> io.stop() ,this);
+    return Commands.runEnd(() -> setFeederVelocity(2), this::stopAll, this);
   }
 
   public Command setFeederVelocityHigh() {
-    return Commands.runEnd(() -> io.setFeederVelocity(25), io::stop,this);
+    return Commands.runEnd(() -> setFeederVelocity(25), this::stopAll, this);
   }
 
   public Command setIntakeLauncherVelocityLow() {
-    return Commands.runEnd(() -> io.setIntakeLauncherVelocity(2),io::stop,this);
+    return Commands.runEnd(() -> setIntakeLauncherVelocity(2), this::stopAll, this);
   }
 
   public Command setIntakeLauncherVelocityHigh() {
-    return Commands.runEnd(() -> io.setIntakeLauncherVelocity(25),io::stop, this);
+    return Commands.runEnd(() -> setIntakeLauncherVelocity(25), this::stopAll, this);
   }
 }
