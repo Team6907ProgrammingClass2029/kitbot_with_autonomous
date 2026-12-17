@@ -41,15 +41,15 @@ public class SuperstructureConstants {
 
         // Intake/Launcher VelocityVoltage Slot 0 gains (mechanism rotations)
         public static final LoggedTunableNumber intakeLauncherKs = new LoggedTunableNumber(
-                        "Superstructure/IntakeLauncher/kS", 0.2); // TODO: Tune
+                        "Superstructure/IntakeLauncher/kS", 0.231); // TODO: Tune
         public static final LoggedTunableNumber intakeLauncherKv = new LoggedTunableNumber(
-                        "Superstructure/IntakeLauncher/kV", 0.12); // TODO: Tune
+                        "Superstructure/IntakeLauncher/kV", 0.115); // TODO: Tune
         public static final LoggedTunableNumber intakeLauncherKa = new LoggedTunableNumber(
                         "Superstructure/IntakeLauncher/kA", 0.0); // TODO: Tune
         public static final LoggedTunableNumber intakeLauncherKp = new LoggedTunableNumber(
-                        "Superstructure/IntakeLauncher/kP", 0.1); // TODO: Tune
+                        "Superstructure/IntakeLauncher/kP", 0.022); // TODO: Tune
         public static final LoggedTunableNumber intakeLauncherKi = new LoggedTunableNumber(
                         "Superstructure/IntakeLauncher/kI", 0.0); // TODO: Tune
         public static final LoggedTunableNumber intakeLauncherKd = new LoggedTunableNumber(
-                        "Superstructure/IntakeLauncher/kD", 0.0); // TODO: Tune
+                        "Superstructure/IntakeLauncher/kD", 0.04); // TODO: Tune
 }
