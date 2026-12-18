@@ -7,7 +7,7 @@ public final class DriveConstants {
   public static final int kLeftMasterCanId = 1;
   public static final int kLeftFollowerCanId = 2;
   public static final int kRightMasterCanId = 3;
-  public static final int kRightFollowerCanId = 4; // TODO
+  public static final int kRightFollowerCanId = 4;
 
   // Manual arcade drive. Slew rates are normalized output units per second.
   public static final double kJoystickDeadband = 0.08;
@@ -34,7 +34,7 @@ public final class DriveConstants {
   public static final double kShootJitterIntervalSeconds = 0.4;
   // Random turning target range in degrees: [-range, +range] (0 disables turn
   // jitter)
-  public static final double kShootJitterTurnRangeDeg = 10.0;
+  public static final double kShootJitterTurnRangeDeg = 3.0;
   // Random forward/backward target distance in meters: [-distance, +distance] (0
   // disables linear jitter)
   public static final double kShootJitterForwardDistanceMeters = 0.15;
