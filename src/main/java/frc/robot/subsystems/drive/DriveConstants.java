@@ -41,7 +41,7 @@ public final class DriveConstants {
   // Linear acceleration limit for forward/backward jitter in m/s^2
   public static final double kShootJitterLinearAccelerationMps2 = 20.0;
   // Angular acceleration limit for turning jitter in deg/s^2
-  public static final double kShootJitterAngularAccelerationDegPerSec2 = 400.0;
+  public static final double kShootJitterAngularAccelerationDegPerSec2 = 270.0;
 
   // Motion profile velocity limits & open-loop chassis speed scaling
   public static final double kShootJitterMaxLinearSpeedMps = 3.0;

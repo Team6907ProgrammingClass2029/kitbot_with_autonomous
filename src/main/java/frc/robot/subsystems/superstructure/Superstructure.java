@@ -180,8 +180,14 @@ public class Superstructure extends SubsystemBase {
         this::stopAll);
   }
 
-  public Command launch() {
-    return runEnd(() -> runLaunch(true), this::stopAll);
+  // Near-hub (RB) launch
+  public Command launchNearHub() {
+    return runEnd(() -> runLaunch(nearHubLauncherVelocityRotPerSec.get(), true), this::stopAll);
+  }
+
+  // Far (RT) launch
+  public Command launchFar() {
+    return runEnd(() -> runLaunch(farLauncherVelocityRotPerSec.get(), true), this::stopAll);
   }
 
   /** Keep the flywheel running through spin-up and the gaps between feed pulses. */
@@ -191,13 +197,14 @@ public class Superstructure extends SubsystemBase {
         timer::restart,
         () -> {
           double elapsed = timer.get() - spinupSeconds;
-          runLaunch(elapsed >= 0 && elapsed % (feedSeconds + pauseSeconds) < feedSeconds);
+          runLaunch(
+              nearHubLauncherVelocityRotPerSec.get(),
+              elapsed >= 0 && elapsed % (feedSeconds + pauseSeconds) < feedSeconds);
         })
         .finallyDo(this::stopAll);
   }
 
-  private void runLaunch(boolean feedRequested) {
-    double target = launchingLauncherVelocityRotPerSec.get();
+  private void runLaunch(double target, boolean feedRequested) {
     double velocity = inputs.intakeLauncherVelocityRotPerSec;
     boolean spinning = inputs.intakeLauncherVelocityValid && target > 0 && velocity > 0;
     boolean atSpeed = heldFor(launchReadyTimer,

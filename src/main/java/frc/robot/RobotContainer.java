@@ -98,7 +98,8 @@ public class RobotContainer {
 
     // Control bindings for superstructure
     manual.and(controller.leftBumper()).whileTrue(superstructure.intake());
-    manual.and(controller.rightBumper()).whileTrue(superstructure.launch());
+    manual.and(controller.rightBumper()).whileTrue(superstructure.launchNearHub());
+    manual.and(controller.rightTrigger()).whileTrue(superstructure.launchFar());
     manual.and(controller.a()).whileTrue(superstructure.eject());
 
     // tuning
@@ -118,7 +119,7 @@ public class RobotContainer {
             () -> manual.getAsBoolean()
                 && controller.getLeftTriggerAxis() >= DriveConstants.kSlowTriggerThreshold));
 
-    manual.and(controller.rightBumper())
+    manual.and(controller.rightBumper().or(controller.rightTrigger()))
         .and(DriveTuning::isShootJitterEnabled)
         .and(() -> DriveCommands.sticksCentered(forward.getAsDouble(), turn.getAsDouble()))
         .whileTrue(DriveCommands.shootJitter(drive));

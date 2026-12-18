@@ -17,9 +17,12 @@ public class SuperstructureConstants {
         public static final LoggedTunableNumber intakingIntakeVelocityRotPerSec = new LoggedTunableNumber(
                         "Superstructure/IntakingIntakeVelocityRotPerSec", 12.5);
         public static final LoggedTunableNumber launchingFeederVelocityRotPerSec = new LoggedTunableNumber(
-                        "Superstructure/LaunchingFeederVelocityRotPerSec", 50.0);
-        public static final LoggedTunableNumber launchingLauncherVelocityRotPerSec = new LoggedTunableNumber(
-                        "Superstructure/LaunchingLauncherVelocityRotPerSec", 80.0);
+                        "Superstructure/LaunchingFeederVelocityRotPerSec", 40.0);
+
+        public static final LoggedTunableNumber nearHubLauncherVelocityRotPerSec = new LoggedTunableNumber(
+                        "Superstructure/NearHubLauncherVelocityRotPerSec", 65.0);
+        public static final LoggedTunableNumber farLauncherVelocityRotPerSec = new LoggedTunableNumber(
+                        "Superstructure/FarLauncherVelocityRotPerSec", 80.0);
 
         public static final LoggedTunableNumber jamStartupSeconds = new LoggedTunableNumber(
                         "Superstructure/Jam/StartupSeconds", 0.25);
@@ -44,7 +47,7 @@ public class SuperstructureConstants {
         public static final LoggedTunableNumber feederKv = new LoggedTunableNumber("Superstructure/Feeder/kV", 0.107);
         public static final LoggedTunableNumber feederKa = new LoggedTunableNumber("Superstructure/Feeder/kA", 0.0);
         public static final LoggedTunableNumber feederKp = new LoggedTunableNumber("Superstructure/Feeder/kP", 0.1);
-        public static final LoggedTunableNumber feederKi = new LoggedTunableNumber("Superstructure/Feeder/kI", 0.0);
+        public static final LoggedTunableNumber feederKi = new LoggedTunableNumber("Superstructure/Feeder/kI", 0.01);
         public static final LoggedTunableNumber feederKd = new LoggedTunableNumber("Superstructure/Feeder/kD", 0.005);
 
         // Intake/Launcher VelocityVoltage Slot 0 gains (mechanism rotations)
