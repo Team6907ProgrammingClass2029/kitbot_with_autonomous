@@ -13,17 +13,31 @@ public class SuperstructureConstants {
 
         // Velocity setpoints (mechanism rot/s)
         public static final LoggedTunableNumber intakingFeederVelocityRotPerSec = new LoggedTunableNumber(
-                        "Superstructure/IntakingFeederVelocityRotPerSec", -30.0); // TODO: Tune
+                        "Superstructure/IntakingFeederVelocityRotPerSec", -52.0); // TODO: Tune
         public static final LoggedTunableNumber intakingIntakeVelocityRotPerSec = new LoggedTunableNumber(
-                        "Superstructure/IntakingIntakeVelocityRotPerSec", 50.0); // TODO: Tune
+                        "Superstructure/IntakingIntakeVelocityRotPerSec", 12.5); // TODO: Tune
         public static final LoggedTunableNumber launchingFeederVelocityRotPerSec = new LoggedTunableNumber(
                         "Superstructure/LaunchingFeederVelocityRotPerSec", 50.0); // TODO: Tune
         public static final LoggedTunableNumber launchingLauncherVelocityRotPerSec = new LoggedTunableNumber(
-                        "Superstructure/LaunchingLauncherVelocityRotPerSec", 75.0); // TODO: Tune
-        public static final LoggedTunableNumber spinUpFeederVelocityRotPerSec = new LoggedTunableNumber(
-                        "Superstructure/SpinUpFeederVelocityRotPerSec", 0.0); // TODO: Tune
-        public static final LoggedTunableNumber spinUpSeconds = new LoggedTunableNumber("Superstructure/SpinUpSeconds",
-                        0.75); // TODO: Tune
+                        "Superstructure/LaunchingLauncherVelocityRotPerSec", 80.0); // TODO: Tune
+
+        public static final LoggedTunableNumber jamStartupSeconds = new LoggedTunableNumber(
+                        "Superstructure/Jam/StartupSeconds", 0.25);
+        public static final LoggedTunableNumber jamSpeedFraction = new LoggedTunableNumber(
+                        "Superstructure/Jam/SpeedFraction", 0.5);
+        public static final LoggedTunableNumber jamSupplyCurrentAmps = new LoggedTunableNumber(
+                        "Superstructure/Jam/SupplyCurrentAmps", 20.0);
+        public static final LoggedTunableNumber jamConfirmSeconds = new LoggedTunableNumber(
+                        "Superstructure/Jam/ConfirmSeconds", 0.15);
+        public static final LoggedTunableNumber jamReverseSeconds = new LoggedTunableNumber(
+                        "Superstructure/Jam/ReverseSeconds", 0.12);
+
+        public static final LoggedTunableNumber launchReadyMarginRotPerSec = new LoggedTunableNumber(
+                        "Superstructure/Launch/ReadyMarginRotPerSec", 3.0);
+        public static final LoggedTunableNumber launchDropMarginRotPerSec = new LoggedTunableNumber(
+                        "Superstructure/Launch/DropMarginRotPerSec", 10.0);
+        public static final LoggedTunableNumber launchReadySeconds = new LoggedTunableNumber(
+                        "Superstructure/Launch/ReadySeconds", 0.06);
 
         // Feeder VelocityVoltage Slot 0 gains (mechanism rotations)
         public static final LoggedTunableNumber feederKs = new LoggedTunableNumber("Superstructure/Feeder/kS", 0.08); // TODO:

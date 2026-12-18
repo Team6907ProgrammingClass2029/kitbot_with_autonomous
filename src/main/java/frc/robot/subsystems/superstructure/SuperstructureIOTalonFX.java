@@ -105,6 +105,7 @@ public class SuperstructureIOTalonFX implements SuperstructureIO {
         inputs.feederCurrentAmps = feederCurrentAmps.getValueAsDouble();
         inputs.intakeLauncherPositionRot = intakeLauncherPositionRot.getValueAsDouble();
         inputs.intakeLauncherVelocityRotPerSec = intakeLauncherVelocityRotPerSec.getValueAsDouble();
+        inputs.intakeLauncherVelocityValid = intakeLauncherVelocityRotPerSec.getStatus().isOK();
         inputs.intakeLauncherAppliedVolts = intakeLauncherAppliedVolts.getValueAsDouble();
         inputs.intakeLauncherCurrentAmps = intakeLauncherCurrentAmps.getValueAsDouble();
     }

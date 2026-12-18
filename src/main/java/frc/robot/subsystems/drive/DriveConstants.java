@@ -9,6 +9,20 @@ public final class DriveConstants {
   public static final int kRightMasterCanId = 3;
   public static final int kRightFollowerCanId = 4; // TODO
 
+  // Manual arcade drive. Slew rates are normalized output units per second.
+  public static final double kJoystickDeadband = 0.08;
+  public static final double kForwardExponent = 1.6;
+  public static final double kTurnExponent = 1.8;
+  public static final double kForwardSlewRate = 3.0;
+  public static final double kTurnSlewRate = 5.0;
+  public static final double kFullSpeedTurnScale = 0.55;
+  public static final double kSlowForwardExponent = 1.25;
+  public static final double kSlowTurnExponent = 1.30;
+  public static final double kSlowEntrySeconds = 0.12;
+  public static final double kSlowForwardScale = 0.40;
+  public static final double kSlowTurnScale = 0.35;
+  public static final double kSlowTriggerThreshold = 0.5;
+
   // Shoot jitter master switch: directly modify this boolean to enable or disable
   // shoot jitter
   public static boolean kShootJitterEnabled = true;

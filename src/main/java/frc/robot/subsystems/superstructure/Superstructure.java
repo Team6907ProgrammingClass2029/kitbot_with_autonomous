@@ -1,39 +1,26 @@
 package frc.robot.subsystems.superstructure;
 
-import static frc.robot.subsystems.superstructure.SuperstructureConstants.feederKa;
-import static frc.robot.subsystems.superstructure.SuperstructureConstants.feederKd;
-import static frc.robot.subsystems.superstructure.SuperstructureConstants.feederKi;
-import static frc.robot.subsystems.superstructure.SuperstructureConstants.feederKp;
-import static frc.robot.subsystems.superstructure.SuperstructureConstants.feederKs;
-import static frc.robot.subsystems.superstructure.SuperstructureConstants.feederKv;
-import static frc.robot.subsystems.superstructure.SuperstructureConstants.intakeLauncherKa;
-import static frc.robot.subsystems.superstructure.SuperstructureConstants.intakeLauncherKd;
-import static frc.robot.subsystems.superstructure.SuperstructureConstants.intakeLauncherKi;
-import static frc.robot.subsystems.superstructure.SuperstructureConstants.intakeLauncherKp;
-import static frc.robot.subsystems.superstructure.SuperstructureConstants.intakeLauncherKs;
-import static frc.robot.subsystems.superstructure.SuperstructureConstants.intakeLauncherKv;
-import static frc.robot.subsystems.superstructure.SuperstructureConstants.intakingFeederVelocityRotPerSec;
-import static frc.robot.subsystems.superstructure.SuperstructureConstants.intakingIntakeVelocityRotPerSec;
-import static frc.robot.subsystems.superstructure.SuperstructureConstants.launchingFeederVelocityRotPerSec;
-import static frc.robot.subsystems.superstructure.SuperstructureConstants.launchingLauncherVelocityRotPerSec;
-import static frc.robot.subsystems.superstructure.SuperstructureConstants.spinUpFeederVelocityRotPerSec;
 import static edu.wpi.first.units.Units.Second;
 import static edu.wpi.first.units.Units.Volts;
-import static frc.robot.subsystems.superstructure.SuperstructureConstants.spinUpSeconds;
+import static frc.robot.subsystems.superstructure.SuperstructureConstants.*;
 
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
-import edu.wpi.first.units.measure.Voltage;
 import frc.robot.util.LoggedTunableNumber;
 import org.littletonrobotics.junction.Logger;
 
 public class Superstructure extends SubsystemBase {
   private final SuperstructureIO io;
   private final SuperstructureIOInputsAutoLogged inputs = new SuperstructureIOInputsAutoLogged();
-  private final Timer spinUpTimer = new Timer();
+  private final Timer intakePhaseTimer = new Timer();
+  private final Timer feederJamTimer = new Timer();
+  private final Timer intakeJamTimer = new Timer();
+  private final Timer launchReadyTimer = new Timer();
+  private boolean clearingJam;
+  private boolean launchReady;
   private double feederVelocitySetpointRotPerSec = 0.0;
   private double intakeLauncherVelocitySetpointRotPerSec = 0.0;
 
@@ -114,7 +101,15 @@ public class Superstructure extends SubsystemBase {
     io.setIntakeLauncherVoltage(volts);
   }
 
-  private void stopAll() {
+  public void stopAll() {
+    intakePhaseTimer.stop();
+    feederJamTimer.stop();
+    intakeJamTimer.stop();
+    launchReadyTimer.stop();
+    clearingJam = false;
+    launchReady = false;
+    Logger.recordOutput("Superstructure/ClearingJam", false);
+    Logger.recordOutput("Superstructure/LaunchReady", false);
     feederVelocitySetpointRotPerSec = 0.0;
     intakeLauncherVelocitySetpointRotPerSec = 0.0;
     logVelocitySetpoints();
@@ -129,14 +124,48 @@ public class Superstructure extends SubsystemBase {
         intakeLauncherVelocitySetpointRotPerSec);
   }
 
-  /** Set the rollers to the velocity setpoints for intaking. */
+  private static boolean heldFor(Timer timer, boolean condition, double seconds) {
+    if (!condition) {
+      timer.stop();
+      return false;
+    }
+    if (!timer.isRunning()) {
+      timer.restart();
+    }
+    return timer.hasElapsed(seconds);
+  }
+
+  private static boolean stalled(double target, double velocity, double supplyAmps) {
+    return Math.abs(velocity) < Math.abs(target) * jamSpeedFraction.get()
+        && supplyAmps >= jamSupplyCurrentAmps.get();
+  }
+
   public Command intake() {
-    return runEnd(
-        () -> {
-          setFeederVelocity(intakingFeederVelocityRotPerSec.get());
-          setIntakeLauncherVelocity(intakingIntakeVelocityRotPerSec.get());
-        },
-        this::stopAll);
+    return startRun(intakePhaseTimer::restart, this::runIntake).finallyDo(this::stopAll);
+  }
+
+  private void runIntake() {
+    double feederTarget = intakingFeederVelocityRotPerSec.get();
+    double intakeTarget = intakingIntakeVelocityRotPerSec.get();
+    double reverseSeconds = jamReverseSeconds.get();
+    boolean detect = !clearingJam && reverseSeconds > 0
+        && intakePhaseTimer.hasElapsed(jamStartupSeconds.get());
+    boolean feederJammed = heldFor(feederJamTimer,
+        detect && stalled(feederTarget, inputs.feederVelocityRotPerSec, inputs.feederCurrentAmps),
+        jamConfirmSeconds.get());
+    boolean intakeJammed = heldFor(intakeJamTimer,
+        detect && stalled(intakeTarget, inputs.intakeLauncherVelocityRotPerSec, inputs.intakeLauncherCurrentAmps),
+        jamConfirmSeconds.get());
+    if (feederJammed || intakeJammed) {
+      clearingJam = true;
+      intakePhaseTimer.restart();
+    } else if (clearingJam && intakePhaseTimer.hasElapsed(reverseSeconds)) {
+      clearingJam = false;
+      intakePhaseTimer.restart();
+    }
+    Logger.recordOutput("Superstructure/ClearingJam", clearingJam);
+    setFeederVelocity(clearingJam ? -feederTarget : feederTarget);
+    setIntakeLauncherVelocity(clearingJam ? -intakeTarget : intakeTarget);
   }
 
   /**
@@ -151,25 +180,34 @@ public class Superstructure extends SubsystemBase {
         this::stopAll);
   }
 
-  /**
-   * Set the rollers to the velocity setpoints for launching. Spins up before
-   * feeding fuel.
-   */
   public Command launch() {
-    return Commands.sequence(
-        runOnce(spinUpTimer::restart),
-        run(
-            () -> {
-              setFeederVelocity(spinUpFeederVelocityRotPerSec.get());
-              setIntakeLauncherVelocity(launchingLauncherVelocityRotPerSec.get());
-            })
-            .until(() -> spinUpTimer.hasElapsed(spinUpSeconds.get())),
-        run(
-            () -> {
-              setFeederVelocity(launchingFeederVelocityRotPerSec.get());
-              setIntakeLauncherVelocity(launchingLauncherVelocityRotPerSec.get());
-            }))
+    return runEnd(() -> runLaunch(true), this::stopAll);
+  }
+
+  /** Keep the flywheel running through spin-up and the gaps between feed pulses. */
+  public Command launchPulsed(double spinupSeconds, double feedSeconds, double pauseSeconds) {
+    Timer timer = new Timer();
+    return startRun(
+        timer::restart,
+        () -> {
+          double elapsed = timer.get() - spinupSeconds;
+          runLaunch(elapsed >= 0 && elapsed % (feedSeconds + pauseSeconds) < feedSeconds);
+        })
         .finallyDo(this::stopAll);
+  }
+
+  private void runLaunch(boolean feedRequested) {
+    double target = launchingLauncherVelocityRotPerSec.get();
+    double velocity = inputs.intakeLauncherVelocityRotPerSec;
+    boolean spinning = inputs.intakeLauncherVelocityValid && target > 0 && velocity > 0;
+    boolean atSpeed = heldFor(launchReadyTimer,
+        spinning && velocity >= target - launchReadyMarginRotPerSec.get(),
+        launchReadySeconds.get());
+    launchReady = atSpeed
+        || (launchReady && spinning && velocity >= target - launchDropMarginRotPerSec.get());
+    Logger.recordOutput("Superstructure/LaunchReady", launchReady);
+    setIntakeLauncherVelocity(target);
+    setFeederVelocity(launchReady && feedRequested ? launchingFeederVelocityRotPerSec.get() : 0.0);
   }
 
   // SysId

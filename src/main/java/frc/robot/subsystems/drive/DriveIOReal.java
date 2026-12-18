@@ -20,6 +20,8 @@ public class DriveIOReal implements DriveIO {
 
     m_leftMaster.setNeutralMode(NeutralMode.Brake);
     m_rightMaster.setNeutralMode(NeutralMode.Brake);
+    m_leftFollower.setNeutralMode(NeutralMode.Brake);
+    m_rightFollower.setNeutralMode(NeutralMode.Brake);
 
     m_leftFollower.follow(m_leftMaster);
     m_rightFollower.follow(m_rightMaster);
@@ -32,6 +34,11 @@ public class DriveIOReal implements DriveIO {
   }
 
   @Override
+  public void setInputDeadbandEnabled(boolean enabled) {
+    m_drive.setDeadband(enabled ? DifferentialDrive.kDefaultDeadband : 0.0);
+  }
+
+  @Override
   public void arcadeDrive(double forward, double rotation) {
     m_drive.arcadeDrive(forward, rotation);
   }
@@ -39,6 +46,13 @@ public class DriveIOReal implements DriveIO {
   @Override
   public void arcadeDrive(double forward, double rotation, boolean squareInputs) {
     m_drive.arcadeDrive(forward, rotation, squareInputs);
+  }
+
+  @Override
+  public void tankDriveVolts(double leftVolts, double rightVolts) {
+    m_leftMaster.setVoltage(leftVolts);
+    m_rightMaster.setVoltage(rightVolts);
+    m_drive.feed();
   }
 
   @Override

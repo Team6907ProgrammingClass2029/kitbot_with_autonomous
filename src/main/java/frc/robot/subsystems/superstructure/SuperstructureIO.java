@@ -12,6 +12,7 @@ public interface SuperstructureIO {
 
         public double intakeLauncherPositionRot = 0.0;
         public double intakeLauncherVelocityRotPerSec = 0.0;
+        public boolean intakeLauncherVelocityValid = false;
         public double intakeLauncherAppliedVolts = 0.0;
         public double intakeLauncherCurrentAmps = 0.0;
     }

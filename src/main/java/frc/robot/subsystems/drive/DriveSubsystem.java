@@ -14,12 +14,20 @@ public class DriveSubsystem extends SubsystemBase {
     m_io = io;
   }
 
+  public void setInputDeadbandEnabled(boolean enabled) {
+    m_io.setInputDeadbandEnabled(enabled);
+  }
+
   public void arcadeDrive(double forward, double rotation) {
     m_io.arcadeDrive(forward, rotation);
   }
 
   public void arcadeDrive(double forward, double rotation, boolean squareInputs) {
     m_io.arcadeDrive(forward, rotation, squareInputs);
+  }
+
+  public void tankDriveVolts(double leftVolts, double rightVolts) {
+    m_io.tankDriveVolts(leftVolts, rightVolts);
   }
 
   public void stop() {
