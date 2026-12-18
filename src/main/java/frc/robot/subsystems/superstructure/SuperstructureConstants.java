@@ -17,7 +17,7 @@ public class SuperstructureConstants {
         public static final LoggedTunableNumber intakingIntakeVelocityRotPerSec = new LoggedTunableNumber(
                         "Superstructure/IntakingIntakeVelocityRotPerSec", 12.5);
         public static final LoggedTunableNumber launchingFeederVelocityRotPerSec = new LoggedTunableNumber(
-                        "Superstructure/LaunchingFeederVelocityRotPerSec", 40.0);
+                        "Superstructure/LaunchingFeederVelocityRotPerSec", 42.0);
 
         public static final LoggedTunableNumber nearHubLauncherVelocityRotPerSec = new LoggedTunableNumber(
                         "Superstructure/NearHubLauncherVelocityRotPerSec", 65.0);

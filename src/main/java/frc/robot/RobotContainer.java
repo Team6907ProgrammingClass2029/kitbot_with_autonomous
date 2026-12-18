@@ -53,6 +53,10 @@ public class RobotContainer {
     autoChooser = new LoggedDashboardChooser<>("Auto Routine");
     Command planA = Autos.centerPreload(drive, superstructure);
     autoChooser.addDefaultOption(planA.getName(), planA);
+    for (Autos.StartSide side : Autos.StartSide.values()) {
+      Command planB = Autos.nearHubIntake(drive, superstructure, side);
+      autoChooser.addOption(planB.getName(), planB);
+    }
     autoChooser.addOption("Nothing", Commands.none());
     autoChooser.addOption(
         "Feeder SysId (Quasistatic Forward)",
