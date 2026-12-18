@@ -15,7 +15,7 @@ public final class Autos {
 
   private static final LoggedTunableNumber planBSpeedPercent = tune("SpeedPercent", 50.0);
 
-  private static final LoggedTunableNumber shootSeconds = tune("ShootSeconds", 8.0);
+  private static final LoggedTunableNumber shootSeconds = tune("ShootSeconds", 12.0);
   private static final LoggedTunableNumber turnToBumperSeconds = tune("TurnToBumperSeconds", 1.85);
   private static final LoggedTunableNumber turnToBumperSpeed = tune("TurnToBumperSpeedPercent", 50.0);
   private static final LoggedTunableNumber crossBumperSeconds = tune("CrossBumperSeconds", 2.3);
